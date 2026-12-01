@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kairos Forecast Check</title>
-<meta name="description" content="Every hour: Kairos, weather.com and the National Weather Service against Manhattan's thermometers.">
+<meta name="description" content="Every hour: Kairos, weather.com and the National Weather Service against the thermometers in Manhattan and San Diego.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,6 +41,8 @@
   .place { color: var(--muted); font-size: 13px; margin-top: 4px; font-variant-numeric: tabular-nums; }
   .take { font: 500 clamp(22px, 4vw, 30px)/1.3 var(--display); margin: 14px 0 0; max-width: 30em; text-wrap: balance; }
   .take .who { color: var(--lead, var(--fg)); }
+  .pick { display: flex; flex-direction: column; gap: 12px; }
+  .seg.city { margin: 0; align-self: flex-start; }
   .days { display: flex; flex-wrap: wrap; gap: 8px; }
   .days button { font: 500 13px var(--text); color: var(--muted); background: transparent; border: 1px solid var(--line);
     border-radius: 999px; padding: 6px 12px; cursor: pointer; font-variant-numeric: tabular-nums; }
@@ -92,17 +94,20 @@
 <div class="wrap">
   <header>
     <h1>Kairos forecast check</h1>
-    <div class="place">Central Park, Manhattan · updated <span id="updated">—</span> · refreshes hourly</div>
+    <div class="place">Measured at <span class="refname">Central Park</span>, <span class="placename">Manhattan</span> · updated <span id="updated">—</span> · refreshes hourly</div>
     <p class="take" id="take">Waiting for the first scored hour.</p>
   </header>
 
-  <nav class="days" id="days" aria-label="Day"></nav>
+  <div class="pick">
+    <div class="seg city" id="citySeg" role="group" aria-label="City"></div>
+    <nav class="days" id="days" aria-label="Day"></nav>
+  </div>
 
   <section class="tiles" id="tiles" aria-label="Average miss by forecaster"></section>
 
   <section>
     <h2>What each said, against what was measured</h2>
-    <p class="note">Air temperature at Central Park, °F. Each forecaster's number is the one it showed during that hour. The closer a line sits to the white one, the better.</p>
+    <p class="note">Air temperature at <span class="refname">Central Park</span>, °F. Each forecaster's number is the one it showed during that hour. The closer a line sits to the white one, the better.</p>
     <div class="legend" id="legend"></div>
     <div class="chart" id="chart"></div>
   </section>
@@ -127,27 +132,27 @@
 
   <section>
     <h2>Kairos's feels-like against Apple's own</h2>
-    <p class="note">Kairos takes Apple Weather's air temperature as it is, so the two always agree on that. Feels-like is where Kairos does its own sum, adding the sun's warmth to wind and humidity. The iPhone Weather app shows Apple's own feels-like. Both are judged against the standard wind-chill figure from what Central Park measured, which has no sun in it, so by day Kairos is expected to read warmer than the yardstick. Only hours where both were recorded count; Apple's own numbers start on 1 Dec at 9 am.</p>
+    <p class="note">Kairos takes Apple Weather's air temperature as it is, so the two always agree on that. Feels-like is where Kairos does its own sum, adding the sun's warmth to wind and humidity. The iPhone Weather app shows Apple's own feels-like. Both are judged against the standard wind-chill figure from what <span class="refname">Central Park</span> measured, which has no sun in it, so by day Kairos is expected to read warmer than the yardstick. Only hours where both were recorded count; Apple's own numbers start on 1 Dec at 9 am.</p>
     <div class="scroll"><table id="apple"></table></div>
     <p class="note" id="appleNote"></p>
     <div class="scroll"><table id="appleHours"></table></div>
   </section>
 
   <section>
-    <h2>Other Manhattan thermometers</h2>
-    <p class="note">Average miss in °F for the same hour. Every forecast is for Central Park, so this mostly shows how much the island itself varies.</p>
+    <h2>Other <span class="placename">Manhattan</span> thermometers</h2>
+    <p class="note">Average miss in °F for the same hour. Every forecast is for <span class="refname">Central Park</span>, so this mostly shows how much the city itself varies.</p>
     <div class="scroll"><table id="stations"></table></div>
   </section>
 
   <details>
     <summary>How this is measured, and its limits</summary>
     <ul>
-      <li>Truth is the National Weather Service's Central Park station (KNYC), which reports just before each hour.</li>
-      <li>Kairos is Apple Weather's hourly forecast run through the app's own feels-like formula. weather.com is its Manhattan hourly page, read once an hour. The Weather Service is its own hourly forecast for the same spot.</li>
+      <li>Truth is the National Weather Service's reference station in each city: Central Park (KNYC) in Manhattan and San Diego International Airport (KSAN) in San Diego. Every forecast is asked for that station's spot.</li>
+      <li>Kairos is Apple Weather's hourly forecast run through the app's own feels-like formula. weather.com is its hourly page for that spot, read once an hour. The Weather Service is its own hourly forecast for the same spot.</li>
       <li>"Miss" is the gap between forecast and measurement, ignoring direction, averaged over the hours counted.</li>
       <li>weather.com shows whole degrees, so it carries up to half a degree of rounding the others don't.</li>
       <li>Feels-like is judged against the standard wind-chill figure from the measured air, wind and humidity. Kairos adds the sun's warmth on purpose, so in daylight it reads warmer than that yardstick; the dark-hours view is like for like. weather.com's feels-like is worked out from its own temperature, wind and humidity.</li>
-      <li>The Central Park wind gauge sits among trees and reads low.</li>
+      <li>The Central Park wind gauge sits among trees and reads low. San Diego's temperature changes a lot between the coast and inland, which the other thermometers show.</li>
       <li>GitHub sometimes starts the hourly job late or skips one. One season at one place proves little.</li>
     </ul>
   </details>
@@ -156,15 +161,14 @@
 </div>
 
 <script>
-const DATA = {"days":{"2026-12-01":[[7,0,42.1,40.3,1,42.5,37.8,43.0,37.4,41.0,35.0,44.6,44.0,43.3,null,null],[8,1,42.1,37.1,0,41.2,39.1,43.0,37.8,41.0,34.0,44.6,43.0,44.0,null,null],[8,0,42.1,37.1,0,42.4,39.8,44.0,39.5,41.0,34.0,44.6,43.0,44.0,null,null]]},"updated":"1 Dec, 9:01 am"};
+const DATA = {"places":{"nyc":{"name":"Manhattan","ref":"Central Park","stations":["Downtown heliport","Upper East Side","Hudson Yards","The Battery"],"days":{"2026-12-01":[[7,0,42.1,40.3,1,42.5,37.8,43.0,37.4,41.0,35.0,null,null,44.6,44.0,null,43.3],[8,1,42.1,37.1,0,41.2,39.1,43.0,37.8,41.0,34.0,null,null,44.6,43.0,null,44.0],[8,0,42.1,37.1,0,42.4,39.8,44.0,39.5,41.0,34.0,null,null,44.6,43.0,null,44.0]]}},"sd":{"name":"San Diego","ref":"the airport","stations":["North Island","La Jolla (Scripps Pier)","Montgomery Field","Gillespie Field, El Cajon","Brown Field, Otay Mesa"],"days":{}}},"updated":"2026-12-01T14:16:46Z"};
 const WHO = [
   {name: 'Kairos', c: '--kairos', air: 5, feel: 6},
   {name: 'weather.com', c: '--wcom', air: 7, feel: 8},
   {name: 'Weather Service', c: '--nws', air: 9, feel: 10},
 ];
 const H = 0, LEAD = 1, MEAS = 2, MFEEL = 3, DARK = 4;
-const APPLE_AIR = 14, APPLE_FEEL = 15;
-const STATIONS = [['Central Park', MEAS], ['Downtown heliport', 11], ['Upper East Side', 12], ['The Battery', 13]];
+const APPLE_AIR = 11, APPLE_FEEL = 12, FIRST_STATION = 13;
 const BUCKETS = [['Same hour', 0, 0], ['1–6 hours ahead', 1, 6], ['7–24 hours ahead', 7, 24]];
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const fx = (v) => (v === null || v === undefined || Number.isNaN(v) ? '—' : v.toFixed(1));
@@ -172,18 +176,36 @@ const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 const label = (h) => (h % 12 === 0 ? 12 : h % 12) + (h < 12 ? ' am' : ' pm');
 const el = (tag, props = {}, kids = []) => { const e = document.createElement(tag); Object.assign(e, props); for (const k of kids) e.append(k); return e; };
 
-const days = Object.keys((DATA && DATA.days) || {}).sort();
-let day = days[days.length - 1];
+const PLACES = (DATA && DATA.places) || {};
+let place = location.hash === '#sd' && PLACES.sd ? 'sd' : (Object.keys(PLACES)[0] || 'nyc');
+let days = [], day = null, P = null;
 let measure = 'air';
-document.getElementById('updated').textContent = (DATA && DATA.updated) || '—';
+if (DATA && DATA.updated) document.getElementById('updated').textContent = new Date(DATA.updated).toLocaleString('en-US', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
 try { const saved = localStorage.getItem('kfc-measure'); if (saved) measure = saved; } catch (e) {}
+try { const savedPlace = localStorage.getItem('kfc-place'); if (savedPlace && PLACES[savedPlace] && !location.hash) place = savedPlace; } catch (e) {}
+function setPlace(key) {
+  place = key; P = PLACES[key] || {name: '', ref: '', stations: [], days: {}};
+  days = Object.keys(P.days).sort(); day = days[days.length - 1];
+  document.querySelectorAll('.refname').forEach((n) => { n.textContent = P.ref; });
+  document.querySelectorAll('.placename').forEach((n) => { n.textContent = P.name; });
+  try { localStorage.setItem('kfc-place', key); } catch (e) {}
+  if (location.hash !== '#' + key) history.replaceState(null, '', '#' + key);
+}
+document.getElementById('citySeg').replaceChildren(...Object.entries(PLACES).map(([key, info]) => {
+  const b = el('button', {type: 'button', textContent: info.name});
+  b.dataset.place = key;
+  b.onclick = () => { setPlace(key); render(); };
+  return b;
+}));
+setPlace(place);
 
 function miss(rows, who, col, truth) {
   return rows.filter((r) => r[truth] !== null && WHO.every((w) => r[w[col]] !== null)).map((r) => Math.abs(r[who[col]] - r[truth]));
 }
 
 function render() {
-  const rows = (DATA && DATA.days[day]) || [];
+  document.querySelectorAll('#citySeg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.place === place));
+  const rows = (P.days[day]) || [];
   const now = rows.filter((r) => r[LEAD] === 0).sort((a, b) => a[H] - b[H]);
 
   // Day chips
@@ -207,7 +229,7 @@ function render() {
   else {
     take.style.setProperty('--lead', `var(${leader.w.c})`);
     take.replaceChildren(el('span', {className: 'who', textContent: leader.w.name}),
-      ` ${day === days[days.length - 1] ? 'is' : 'was'} closest to the Central Park thermometer${day === days[days.length - 1] ? ' today' : ''}, off by ${fx(leader.avg)}°F on average over ${leader.n} ${leader.n === 1 ? 'hour' : 'hours'}.`);
+      ` ${day === days[days.length - 1] ? 'is' : 'was'} closest to the ${P.ref === 'the airport' ? 'airport' : P.ref} thermometer${day === days[days.length - 1] ? ' today' : ''}, off by ${fx(leader.avg)}°F on average over ${leader.n} ${leader.n === 1 ? 'hour' : 'hours'}.`);
   }
   document.getElementById('tiles').replaceChildren(...scores.map((s) => {
     const t = el('div', {className: 'tile' + (leader && leader.w === s.w ? ' lead' : '')});
@@ -288,7 +310,7 @@ function render() {
   // Stations
   const st = document.getElementById('stations');
   st.replaceChildren(el('thead', {}, [el('tr', {}, ['Thermometer', ...WHO.map((w) => w.name), 'Hours'].map((t) => el('th', {textContent: t})))]),
-    el('tbody', {}, STATIONS.map(([name, idx]) => {
+    el('tbody', {}, [[P.ref.charAt(0).toUpperCase() + P.ref.slice(1), MEAS], ...P.stations.map((n, i) => [n, FIRST_STATION + i])].map(([name, idx]) => {
       const usable = now.filter((r) => r[idx] !== null);
       const cells = WHO.map((w) => mean(usable.map((r) => Math.abs(r[w.air] - r[idx]))));
       const least = Math.min(...cells.filter((c) => c !== null));
@@ -310,7 +332,7 @@ function drawChart(now) {
   const y = (v) => m.t + (1 - (v - lo) / (hi - lo)) * (Hh - m.t - m.b);
   const NS = 'http://www.w3.org/2000/svg';
   const s = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
-  const svg = s('svg', {viewBox: `0 0 ${W} ${Hh}`, role: 'img', 'aria-label': 'Line chart of measured Central Park temperature and what each forecaster showed, by hour'});
+  const svg = s('svg', {viewBox: `0 0 ${W} ${Hh}`, role: 'img', 'aria-label': 'Line chart of measured ' + P.ref + ' temperature and what each forecaster showed, by hour'});
   const step = Math.max(1, Math.ceil((hi - lo) / 5));
   for (let v = lo; v <= hi; v += step) {
     svg.append(s('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: css('--grid')}));

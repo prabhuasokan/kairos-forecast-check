@@ -1,3 +1,4 @@
+===== MANHATTAN =====
 Comparing: Kairos, weather.com, Weather Service. 3 forecast-hours scored at Central Park for 2026-12-01.
 Each cell: average miss, (average lean: + means too warm / too windy), n = hours counted.
 
@@ -15,9 +16,9 @@ AIR TEMPERATURE at Downtown heliport (KJRB)
 
 AIR TEMPERATURE at Upper East Side (F4321)
                                  right now             1-6 h ahead            7-24 h ahead
-  Kairos                  1.0°F (-1.0) n=2        1.8°F (-1.8) n=1                       -
-  weather.com             1.0°F (-0.0) n=2        0.0°F (+0.0) n=1                       -
-  Weather Service         2.5°F (-2.5) n=2        2.0°F (-2.0) n=1                       -
+  Kairos                  1.0°F (-1.0) n=3        1.1°F (-1.1) n=3                       -
+  weather.com             0.7°F (-0.0) n=3        0.0°F (-0.0) n=3                       -
+  Weather Service         2.0°F (-2.0) n=3        1.3°F (-1.3) n=3                       -
 
 AIR TEMPERATURE at The Battery (BATN6)
                                  right now             1-6 h ahead            7-24 h ahead
@@ -40,7 +41,7 @@ FEELS LIKE at Central Park, dark hours only
   Weather Service         5.3°F (-5.3) n=1                       -                       -
 
 WIND at Central Park
-  The Central Park gauge sits among trees and reads low, so every forecaster looks too windy.
+  Wind gauges differ by site; Central Park's sits among trees and reads low.
                                  right now             1-6 h ahead            7-24 h ahead
   Kairos                3.2 mph (+1.1) n=2      3.2 mph (-3.2) n=1                       -
   weather.com           3.3 mph (+3.3) n=2      0.9 mph (+0.9) n=1                       -
@@ -50,3 +51,8 @@ HOUR BY HOUR at Central Park: what each said the temperature was at that hour
               measured           Kairos      weather.com  Weather Service
   Tue 7 AM       42.1°            42.5°            43.0°            41.0°
   Tue 8 AM       42.1°            42.4°            44.0°            41.0°
+
+
+===== SAN DIEGO =====
+Comparing: Kairos, weather.com, Weather Service. 0 forecast-hours scored at the airport for 2026-12-01.
+Each cell: average miss, (average lean: + means too warm / too windy), n = hours counted.
