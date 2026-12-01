@@ -1,1 +1,319 @@
-<!doctype html><title>Kairos forecast check</title><p>Setting up.</p>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kairos Forecast Check</title>
+<meta name="description" content="Every hour: Kairos, weather.com and the National Weather Service against Manhattan's thermometers.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+  /* Layout: one centred column; a sentence that names today's leader, three forecaster tiles,
+     then the chart and the tables that back it up. Dark first, like the app at night. */
+  :root {
+    --bg: #0f1418; --panel: #161d23; --line: #26313a; --fg: #e9edf0; --muted: #93a1ad;
+    --kairos: #f2b45c; --wcom: #6aa7ff; --nws: #8fc7a4; --measured: #e9edf0;
+    --good: #7fd19b; --grid: #222c34;
+    --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+    --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f6f7f8; --panel: #ffffff; --line: #dde3e8; --fg: #12191f; --muted: #5d6b77;
+      --kairos: #c47a12; --wcom: #2f6fd6; --nws: #3b8a5c; --measured: #12191f;
+      --good: #23864b; --grid: #e8edf1; color-scheme: light;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f6f7f8; --panel: #ffffff; --line: #dde3e8; --fg: #12191f; --muted: #5d6b77;
+    --kairos: #c47a12; --wcom: #2f6fd6; --nws: #3b8a5c; --measured: #12191f;
+    --good: #23864b; --grid: #e8edf1; color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--text); }
+  .wrap { max-width: 920px; margin: 0 auto; padding-block: 32px 64px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: flex; flex-direction: column; gap: 36px; }
+  h1 { font: 600 15px/1.2 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+  .place { color: var(--muted); font-size: 13px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .take { font: 500 clamp(22px, 4vw, 30px)/1.3 var(--display); margin: 14px 0 0; max-width: 30em; text-wrap: balance; }
+  .take .who { color: var(--lead, var(--fg)); }
+  .days { display: flex; flex-wrap: wrap; gap: 8px; }
+  .days button { font: 500 13px var(--text); color: var(--muted); background: transparent; border: 1px solid var(--line);
+    border-radius: 999px; padding: 6px 12px; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .days button[aria-pressed="true"] { color: var(--bg); background: var(--fg); border-color: var(--fg); }
+  .days button:focus-visible, .seg button:focus-visible { outline: 2px solid var(--wcom); outline-offset: 2px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 560px) { .tiles { grid-template-columns: 1fr; } }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; position: relative; }
+  .tile.lead { border-color: var(--c); }
+  .tile .name { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+  .tile .big { font: 500 34px/1.1 var(--display); margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .tile .big small { font-size: 16px; color: var(--muted); margin-left: 2px; }
+  .tile .cap { color: var(--muted); font-size: 13px; }
+  .tile .badge { position: absolute; top: 14px; right: 14px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--c); border: 1px solid var(--c); border-radius: 999px; padding: 1px 8px; }
+  h2 { font: 600 18px/1.3 var(--display); margin: 0 0 4px; }
+  .note { color: var(--muted); font-size: 13px; margin: 0 0 14px; max-width: 62em; }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .ln { width: 18px; height: 3px; border-radius: 2px; background: var(--c); }
+  .chart { position: relative; min-height: 300px; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart text { fill: var(--muted); font: 12px var(--text); font-variant-numeric: tabular-nums; }
+  .tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 10px; font-size: 13px; font-variant-numeric: tabular-nums;
+    box-shadow: 0 6px 24px rgba(0,0,0,.25); white-space: nowrap; }
+  .tip .h { color: var(--muted); margin-bottom: 2px; }
+  .tip div { display: flex; justify-content: space-between; gap: 16px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; letter-spacing: .02em; }
+  td.best { color: var(--good); font-weight: 600; }
+  td.na { color: var(--muted); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
+  .seg button { font: 500 13px var(--text); color: var(--muted); background: transparent; border: 0; padding: 6px 12px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--panel); color: var(--fg); }
+  .empty { color: var(--muted); }
+  details { color: var(--muted); font-size: 13px; max-width: 62em; }
+  details summary { cursor: pointer; color: var(--fg); }
+  details li { margin: 6px 0; }
+  footer { color: var(--muted); font-size: 12px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Kairos forecast check</h1>
+    <div class="place">Central Park, Manhattan · updated <span id="updated">—</span> · refreshes hourly</div>
+    <p class="take" id="take">Waiting for the first scored hour.</p>
+  </header>
+
+  <nav class="days" id="days" aria-label="Day"></nav>
+
+  <section class="tiles" id="tiles" aria-label="Average miss by forecaster"></section>
+
+  <section>
+    <h2>What each said, against what was measured</h2>
+    <p class="note">Air temperature at Central Park, °F. Each forecaster's number is the one it showed during that hour. The closer a line sits to the white one, the better.</p>
+    <div class="legend" id="legend"></div>
+    <div class="chart" id="chart"></div>
+  </section>
+
+  <section>
+    <h2>Hour by hour</h2>
+    <p class="note">°F. The closest of the three each hour is in green.</p>
+    <div class="scroll"><table id="hours"></table></div>
+  </section>
+
+  <section>
+    <h2>How far ahead each can see</h2>
+    <p class="note">Average miss in °F, by how long before the hour the forecast was read. Only hours all three predicted count.</p>
+    <div class="seg" id="aheadSeg" role="group" aria-label="Measure">
+      <button type="button" data-m="air" aria-pressed="true">Air temperature</button>
+      <button type="button" data-m="feel" aria-pressed="false">Feels like</button>
+      <button type="button" data-m="dark" aria-pressed="false">Feels like, dark hours</button>
+    </div>
+    <div class="scroll"><table id="ahead"></table></div>
+    <p class="note" id="aheadNote"></p>
+  </section>
+
+  <section>
+    <h2>Other Manhattan thermometers</h2>
+    <p class="note">Average miss in °F for the same hour. Every forecast is for Central Park, so this mostly shows how much the island itself varies.</p>
+    <div class="scroll"><table id="stations"></table></div>
+  </section>
+
+  <details>
+    <summary>How this is measured, and its limits</summary>
+    <ul>
+      <li>Truth is the National Weather Service's Central Park station (KNYC), which reports just before each hour.</li>
+      <li>Kairos is Apple Weather's hourly forecast run through the app's own feels-like formula. weather.com is its Manhattan hourly page, read once an hour. The Weather Service is its own hourly forecast for the same spot.</li>
+      <li>"Miss" is the gap between forecast and measurement, ignoring direction, averaged over the hours counted.</li>
+      <li>weather.com shows whole degrees, so it carries up to half a degree of rounding the others don't.</li>
+      <li>Feels-like is judged against the standard wind-chill figure from the measured air, wind and humidity. Kairos adds the sun's warmth on purpose, so in daylight it reads warmer than that yardstick; the dark-hours view is like for like. weather.com's feels-like is worked out from its own temperature, wind and humidity.</li>
+      <li>The Central Park wind gauge sits among trees and reads low.</li>
+      <li>GitHub sometimes starts the hourly job late or skips one. One season at one place proves little.</li>
+    </ul>
+  </details>
+
+  <footer>Data: National Weather Service, Apple Weather, weather.com. Recorded hourly by GitHub Actions.</footer>
+</div>
+
+<script>
+const DATA = {"days":{"2026-12-01":[[7,0,42.1,40.3,1,42.5,37.8,43.0,37.4,41.0,35.0,44.6,44.0,43.3],[8,1,42.1,37.1,0,41.2,39.1,43.0,37.8,41.0,34.0,44.6,43.0,44.0],[8,0,42.1,37.1,0,42.4,39.8,43.0,38.2,41.0,34.0,44.6,43.0,44.0]]},"updated":"1 Dec, 8:46 am"};
+const WHO = [
+  {name: 'Kairos', c: '--kairos', air: 5, feel: 6},
+  {name: 'weather.com', c: '--wcom', air: 7, feel: 8},
+  {name: 'Weather Service', c: '--nws', air: 9, feel: 10},
+];
+const H = 0, LEAD = 1, MEAS = 2, MFEEL = 3, DARK = 4;
+const STATIONS = [['Central Park', MEAS], ['Downtown heliport', 11], ['Upper East Side', 12], ['The Battery', 13]];
+const BUCKETS = [['Same hour', 0, 0], ['1–6 hours ahead', 1, 6], ['7–24 hours ahead', 7, 24]];
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fx = (v) => (v === null || v === undefined || Number.isNaN(v) ? '—' : v.toFixed(1));
+const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+const label = (h) => (h % 12 === 0 ? 12 : h % 12) + (h < 12 ? ' am' : ' pm');
+const el = (tag, props = {}, kids = []) => { const e = document.createElement(tag); Object.assign(e, props); for (const k of kids) e.append(k); return e; };
+
+const days = Object.keys((DATA && DATA.days) || {}).sort();
+let day = days[days.length - 1];
+let measure = 'air';
+document.getElementById('updated').textContent = (DATA && DATA.updated) || '—';
+try { const saved = localStorage.getItem('kfc-measure'); if (saved) measure = saved; } catch (e) {}
+
+function miss(rows, who, col, truth) {
+  return rows.filter((r) => r[truth] !== null && WHO.every((w) => r[w[col]] !== null)).map((r) => Math.abs(r[who[col]] - r[truth]));
+}
+
+function render() {
+  const rows = (DATA && DATA.days[day]) || [];
+  const now = rows.filter((r) => r[LEAD] === 0).sort((a, b) => a[H] - b[H]);
+
+  // Day chips
+  const nav = document.getElementById('days');
+  nav.replaceChildren(...days.map((d) => {
+    const dt = new Date(d + 'T12:00:00');
+    const b = el('button', {type: 'button', textContent: d === days[days.length - 1] ? 'Today' : dt.toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'})});
+    b.setAttribute('aria-pressed', d === day);
+    b.onclick = () => { day = d; render(); };
+    return b;
+  }));
+  nav.hidden = days.length < 2;
+
+  // Tiles and the sentence
+  const scores = WHO.map((w) => { const m = miss(now, w, 'air', MEAS); return {w, avg: mean(m), n: m.length}; });
+  const ranked = scores.filter((s) => s.avg !== null).sort((a, b) => a.avg - b.avg);
+  const leader = ranked.length && (ranked.length < 2 || ranked[0].avg < ranked[1].avg) ? ranked[0] : null;
+  const take = document.getElementById('take');
+  if (!ranked.length) take.textContent = 'No hours scored yet for this day.';
+  else if (!leader) take.replaceChildren(`It's a tie so far: ${ranked[0].w.name} and ${ranked[1].w.name} are both off by ${fx(ranked[0].avg)}°F on average over ${ranked[0].n} ${ranked[0].n === 1 ? 'hour' : 'hours'}.`);
+  else {
+    take.style.setProperty('--lead', `var(${leader.w.c})`);
+    take.replaceChildren(el('span', {className: 'who', textContent: leader.w.name}),
+      ` ${day === days[days.length - 1] ? 'is' : 'was'} closest to the Central Park thermometer${day === days[days.length - 1] ? ' today' : ''}, off by ${fx(leader.avg)}°F on average over ${leader.n} ${leader.n === 1 ? 'hour' : 'hours'}.`);
+  }
+  document.getElementById('tiles').replaceChildren(...scores.map((s) => {
+    const t = el('div', {className: 'tile' + (leader && leader.w === s.w ? ' lead' : '')});
+    t.style.setProperty('--c', `var(${s.w.c})`);
+    t.append(el('div', {className: 'name'}, [el('span', {className: 'dot'}), s.w.name]));
+    if (leader && leader.w === s.w) t.append(el('span', {className: 'badge', textContent: 'Closest'}));
+    t.append(el('div', {className: 'big'}, [fx(s.avg), el('small', {textContent: '°F'})]));
+    t.append(el('div', {className: 'cap', textContent: `average miss, ${s.n} ${s.n === 1 ? 'hour' : 'hours'}`}));
+    return t;
+  }));
+
+  // Legend
+  document.getElementById('legend').replaceChildren(...[['Measured', '--measured'], ...WHO.map((w) => [w.name, w.c])].map(([n, c]) => {
+    const s = el('span', {}, [el('span', {className: 'ln'}), n]);
+    s.querySelector('.ln').style.setProperty('--c', `var(${c})`);
+    return s;
+  }));
+
+  drawChart(now);
+
+  // Hour by hour
+  const hours = document.getElementById('hours');
+  const head = el('tr', {}, ['Hour', 'Measured', ...WHO.map((w) => w.name)].map((t) => el('th', {textContent: t})));
+  hours.replaceChildren(el('thead', {}, [head]), el('tbody', {}, now.length ? now.map((r) => {
+    const gaps = WHO.map((w) => Math.abs(r[w.air] - r[MEAS]));
+    const least = Math.min(...gaps);
+    const best = gaps.filter((g) => g === least).length === 1 ? gaps.indexOf(least) : -1;
+    return el('tr', {}, [el('td', {textContent: label(r[H])}), el('td', {textContent: fx(r[MEAS])}),
+      ...WHO.map((w, i) => el('td', {textContent: fx(r[w.air]), className: i === best ? 'best' : ''}))]);
+  }) : [el('tr', {}, [el('td', {colSpan: 5, className: 'empty', textContent: 'No hours scored yet.'})])]));
+
+  // How far ahead
+  document.querySelectorAll('#aheadSeg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === measure));
+  const col = measure === 'air' ? 'air' : 'feel', truth = measure === 'air' ? MEAS : MFEEL;
+  const pick = measure === 'dark' ? rows.filter((r) => r[DARK]) : rows;
+  const ahead = document.getElementById('ahead');
+  ahead.replaceChildren(el('thead', {}, [el('tr', {}, ['Forecaster', ...BUCKETS.map((b) => b[0])].map((t) => el('th', {textContent: t})))]),
+    el('tbody', {}, WHO.map((w) => el('tr', {}, [el('td', {textContent: w.name}), ...BUCKETS.map(([, lo, hi]) => {
+      const m = miss(pick.filter((r) => r[LEAD] >= lo && r[LEAD] <= hi), w, col, truth);
+      return el('td', {textContent: m.length ? `${fx(mean(m))}° · ${m.length}h` : '—', className: m.length ? '' : 'na'});
+    })]))));
+  document.getElementById('aheadNote').textContent = measure === 'air' ? 'Each cell: average miss · hours counted.'
+    : measure === 'feel' ? 'Kairos adds the sun on purpose, so by day it is expected to read warmer than this yardstick.'
+    : 'With no sun, every forecaster is aiming at the same thing.';
+
+  // Stations
+  const st = document.getElementById('stations');
+  st.replaceChildren(el('thead', {}, [el('tr', {}, ['Thermometer', ...WHO.map((w) => w.name), 'Hours'].map((t) => el('th', {textContent: t})))]),
+    el('tbody', {}, STATIONS.map(([name, idx]) => {
+      const usable = now.filter((r) => r[idx] !== null);
+      const cells = WHO.map((w) => mean(usable.map((r) => Math.abs(r[w.air] - r[idx]))));
+      const least = Math.min(...cells.filter((c) => c !== null));
+      return el('tr', {}, [el('td', {textContent: name}),
+        ...cells.map((c) => el('td', {textContent: fx(c), className: c !== null && c === least && cells.filter((x) => x === least).length === 1 ? 'best' : (c === null ? 'na' : '')})),
+        el('td', {textContent: usable.length})]);
+    }).filter((tr) => tr.lastChild.textContent !== '0')));
+}
+
+function drawChart(now) {
+  const box = document.getElementById('chart');
+  if (!now.length) { box.replaceChildren(el('p', {className: 'empty', textContent: 'No hours scored yet.'})); return; }
+  const W = Math.max(300, box.clientWidth), Hh = 300, m = {t: 12, r: 14, b: 28, l: 38};
+  const series = [['Measured', '--measured', MEAS, 3], ...WHO.map((w) => [w.name, w.c, w.air, 1.75])];
+  const vals = now.flatMap((r) => series.map((s) => r[s[2]])).filter((v) => v !== null);
+  const lo = Math.floor(Math.min(...vals) - 1), hi = Math.ceil(Math.max(...vals) + 1);
+  const h0 = now[0][H], h1 = Math.max(now[now.length - 1][H], h0 + 1);
+  const x = (h) => m.l + ((h - h0 + 0.3) / (h1 - h0 + 0.6)) * (W - m.l - m.r);
+  const y = (v) => m.t + (1 - (v - lo) / (hi - lo)) * (Hh - m.t - m.b);
+  const NS = 'http://www.w3.org/2000/svg';
+  const s = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+  const svg = s('svg', {viewBox: `0 0 ${W} ${Hh}`, role: 'img', 'aria-label': 'Line chart of measured Central Park temperature and what each forecaster showed, by hour'});
+  const step = Math.max(1, Math.ceil((hi - lo) / 5));
+  for (let v = lo; v <= hi; v += step) {
+    svg.append(s('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: css('--grid')}));
+    const t = s('text', {x: m.l - 8, y: y(v) + 4, 'text-anchor': 'end'}); t.textContent = v + '°'; svg.append(t);
+  }
+  const every = Math.max(1, Math.ceil((h1 - h0 + 1) / Math.max(2, Math.floor((W - m.l - m.r) / 56))));
+  for (let h = h0; h <= h1; h += every) {
+    const t = s('text', {x: x(h), y: Hh - 8, 'text-anchor': 'middle'}); t.textContent = label(h); svg.append(t);
+  }
+  for (const [, c, idx, wdt] of series) {
+    const pts = now.filter((r) => r[idx] !== null);
+    if (pts.length > 1) svg.append(s('polyline', {points: pts.map((r) => `${x(r[H])},${y(r[idx])}`).join(' '), fill: 'none', stroke: css(c), 'stroke-width': wdt, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'}));
+    for (const r of pts) svg.append(s('circle', {cx: x(r[H]), cy: y(r[idx]), r: idx === MEAS ? 4 : 3, fill: css(c)}));
+  }
+  const guide = s('line', {y1: m.t, y2: Hh - m.b, stroke: css('--muted'), 'stroke-dasharray': '3 3', visibility: 'hidden'});
+  svg.append(guide);
+  const tip = el('div', {className: 'tip', hidden: true});
+  const show = (ev) => {
+    const rect = svg.getBoundingClientRect(), k = W / rect.width;
+    const px = (ev.clientX - rect.left) * k;
+    const r = now.reduce((a, b) => (Math.abs(x(b[H]) - px) < Math.abs(x(a[H]) - px) ? b : a));
+    guide.setAttribute('x1', x(r[H])); guide.setAttribute('x2', x(r[H])); guide.setAttribute('visibility', 'visible');
+    tip.replaceChildren(el('div', {className: 'h', textContent: label(r[H])}),
+      ...series.map(([n, , idx]) => el('div', {}, [el('span', {textContent: n}), el('span', {textContent: fx(r[idx]) + '°'})])));
+    tip.hidden = false;
+    const at = x(r[H]) / k;
+    tip.style.left = Math.min(Math.max(0, at + 12), box.clientWidth - tip.offsetWidth) + 'px';
+    tip.style.top = (m.t / k) + 'px';
+  };
+  svg.addEventListener('pointermove', show);
+  svg.addEventListener('pointerdown', show);
+  svg.addEventListener('pointerleave', () => { tip.hidden = true; guide.setAttribute('visibility', 'hidden'); });
+  box.replaceChildren(svg, tip);
+}
+
+document.querySelectorAll('#aheadSeg button').forEach((b) => b.addEventListener('click', () => {
+  measure = b.dataset.m;
+  try { localStorage.setItem('kfc-measure', measure); } catch (e) {}
+  render();
+}));
+let lastW = 0;
+new ResizeObserver(() => { const w = document.getElementById('chart').clientWidth; if (w !== lastW) { lastW = w; render(); } }).observe(document.getElementById('chart'));
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', render);
+render();
+</script>
+</body>
+</html>

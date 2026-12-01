@@ -4,6 +4,7 @@ Is Kairos closer to what Manhattan's thermometers measure than weather.com? A Gi
 records both, plus the National Weather Service forecast and the thermometers, once an hour,
 and keeps score. It runs on GitHub's machines, so no computer has to be on.
 
+- **Live page:** `docs/index.html`, rebuilt every run by `make_page.py` from `page_template.html` and served by GitHub Pages.
 - **Scoreboard:** [`TODAY.txt`](TODAY.txt) for today (New York), [`SCORE.txt`](SCORE.txt) for everything.
 - **Data:** `data/readings/` (thermometers, one file a month) and `data/forecasts/` (one file a
   day). Temperatures in °C, wind in m/s, humidity and cloud 0–1, times UTC.
