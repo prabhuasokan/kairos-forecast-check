@@ -188,11 +188,12 @@ def forecast_apple(now, cfg):
     return rows
 
 
-def forecast_kairos_cloud(now, cfg):
+def kairos_from_apple(raw):
     """What Kairos shows: Apple Weather's hourly forecast through the app's own feel formula
-    (feel.py is a line-for-line port of FeelModel.swift)."""
+    (feel.py is a line-for-line port of FeelModel.swift). Air temperature is Apple's, unchanged;
+    only feels-like is Kairos's own."""
     rows = []
-    for valid, air, rh, wind, gust, cloud, _apple_feel in forecast_apple(now, cfg)[:25]:
+    for valid, air, rh, wind, gust, cloud, _apple_feel in raw:
         feel = kairos_feel(air, rh, wind, cloud, datetime.strptime(valid, "%Y-%m-%dT%H:00Z").replace(tzinfo=timezone.utc), LAT, LON)
         rows.append((valid, air, rh, wind, gust, cloud, feel))
     return rows
@@ -278,7 +279,12 @@ def main():
              ("nws", lambda: save(con, "nws", now, r := forecast_nws(now)) or len(r))]
     cfg = weatherkit_config()
     if cfg:
-        steps.append(("kairos", lambda: save(con, "kairos", now, r := forecast_kairos_cloud(now, cfg)) or len(r)))
+        def apple_and_kairos():
+            raw = forecast_apple(now, cfg)[:25]
+            save(con, "apple", now, raw)            # Apple's own numbers, feels-like included
+            save(con, "kairos", now, kairos_from_apple(raw))
+            return len(raw)
+        steps.append(("apple+kairos", apple_and_kairos))
     else:
         notes.append("kairos: no WeatherKit key yet, skipped")
     for name, step in steps:

@@ -126,6 +126,14 @@
   </section>
 
   <section>
+    <h2>Kairos's feels-like against Apple's own</h2>
+    <p class="note">Kairos takes Apple Weather's air temperature as it is, so the two always agree on that. Feels-like is where Kairos does its own sum, adding the sun's warmth to wind and humidity. The iPhone Weather app shows Apple's own feels-like. Both are judged against the standard wind-chill figure from what Central Park measured, which has no sun in it, so by day Kairos is expected to read warmer than the yardstick. Only hours where both were recorded count; Apple's own numbers start on 1 Dec at 9 am.</p>
+    <div class="scroll"><table id="apple"></table></div>
+    <p class="note" id="appleNote"></p>
+    <div class="scroll"><table id="appleHours"></table></div>
+  </section>
+
+  <section>
     <h2>Other Manhattan thermometers</h2>
     <p class="note">Average miss in °F for the same hour. Every forecast is for Central Park, so this mostly shows how much the island itself varies.</p>
     <div class="scroll"><table id="stations"></table></div>
@@ -148,13 +156,14 @@
 </div>
 
 <script>
-const DATA = {"days":{"2026-12-01":[[7,0,42.1,40.3,1,42.5,37.8,43.0,37.4,41.0,35.0,44.6,44.0,43.3],[8,1,42.1,37.1,0,41.2,39.1,43.0,37.8,41.0,34.0,44.6,43.0,43.5],[8,0,42.1,37.1,0,42.4,39.8,44.0,39.5,41.0,34.0,44.6,43.0,43.5]]},"updated":"1 Dec, 8:54 am"};
+const DATA = {"days":{"2026-12-01":[[7,0,42.1,40.3,1,42.5,37.8,43.0,37.4,41.0,35.0,44.6,44.0,43.3,null,null],[8,1,42.1,37.1,0,41.2,39.1,43.0,37.8,41.0,34.0,44.6,43.0,43.5,null,null],[8,0,42.1,37.1,0,42.4,39.8,44.0,39.5,41.0,34.0,44.6,43.0,43.5,null,null]]},"updated":"1 Dec, 8:59 am"};
 const WHO = [
   {name: 'Kairos', c: '--kairos', air: 5, feel: 6},
   {name: 'weather.com', c: '--wcom', air: 7, feel: 8},
   {name: 'Weather Service', c: '--nws', air: 9, feel: 10},
 ];
 const H = 0, LEAD = 1, MEAS = 2, MFEEL = 3, DARK = 4;
+const APPLE_AIR = 14, APPLE_FEEL = 15;
 const STATIONS = [['Central Park', MEAS], ['Downtown heliport', 11], ['Upper East Side', 12], ['The Battery', 13]];
 const BUCKETS = [['Same hour', 0, 0], ['1–6 hours ahead', 1, 6], ['7–24 hours ahead', 7, 24]];
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -243,6 +252,38 @@ function render() {
   document.getElementById('aheadNote').textContent = measure === 'air' ? 'Each cell: average miss · hours counted.'
     : measure === 'feel' ? 'Kairos adds the sun on purpose, so by day it is expected to read warmer than this yardstick.'
     : 'With no sun, every forecaster is aiming at the same thing.';
+
+  // Kairos against Apple's own feels-like
+  const both = rows.filter((r) => r[APPLE_FEEL] !== null && r[WHO[0].feel] !== null && r[MFEEL] !== null);
+  const pairs = [['Kairos', WHO[0].feel, '--kairos'], ['Apple Weather (iPhone)', APPLE_FEEL, '--muted']];
+  const cols = [['Same hour', (r) => r[LEAD] === 0], ['1–6 hours ahead', (r) => r[LEAD] >= 1 && r[LEAD] <= 6],
+    ['7–24 hours ahead', (r) => r[LEAD] >= 7], ['Dark hours only', (r) => r[DARK] === 1], ['Daylight only', (r) => r[DARK] === 0]];
+  const appleT = document.getElementById('apple');
+  const cellOf = (list) => (list.length ? `${fx(mean(list))}° · ${list.length}h` : '—');
+  appleT.replaceChildren(el('thead', {}, [el('tr', {}, ['Feels-like', ...cols.map((c) => c[0])].map((t) => el('th', {textContent: t})))]),
+    el('tbody', {}, [
+      ...pairs.map(([name, idx]) => el('tr', {}, [el('td', {textContent: name}),
+        ...cols.map(([, keep]) => { const sel = both.filter(keep); return el('td', {textContent: cellOf(sel.map((r) => Math.abs(r[idx] - r[MFEEL]))), className: sel.length ? '' : 'na'}); })])),
+      el('tr', {}, [el('td', {textContent: 'Kairos minus Apple'}),
+        ...cols.map(([, keep]) => { const sel = both.filter(keep); const d = mean(sel.map((r) => r[WHO[0].feel] - r[APPLE_FEEL]));
+          return el('td', {textContent: sel.length ? `${d >= 0 ? '+' : ''}${fx(d)}°` : '—', className: sel.length ? '' : 'na'}); })]),
+    ]));
+  document.getElementById('appleNote').textContent = both.length
+    ? 'First two rows: average miss against the yardstick · hours counted. Last row: how much warmer (+) or colder (−) Kairos reads than Apple, on average.'
+    : 'No hours with Apple\'s own numbers yet for this day.';
+  const nowBoth = both.filter((r) => r[LEAD] === 0).sort((a, b) => a[H] - b[H]);
+  const ah = document.getElementById('appleHours');
+  ah.hidden = !nowBoth.length;
+  ah.replaceChildren(el('thead', {}, [el('tr', {}, ['Hour', 'Air (both)', 'Yardstick', 'Kairos', 'Apple', 'Kairos − Apple'].map((t) => el('th', {textContent: t})))]),
+    el('tbody', {}, nowBoth.map((r) => {
+      const gk = Math.abs(r[WHO[0].feel] - r[MFEEL]), ga = Math.abs(r[APPLE_FEEL] - r[MFEEL]);
+      const d = r[WHO[0].feel] - r[APPLE_FEEL];
+      return el('tr', {}, [el('td', {textContent: label(r[H]) + (r[DARK] ? '' : ' ☀')}), el('td', {textContent: fx(r[APPLE_AIR])}),
+        el('td', {textContent: fx(r[MFEEL])}),
+        el('td', {textContent: fx(r[WHO[0].feel]), className: gk < ga ? 'best' : ''}),
+        el('td', {textContent: fx(r[APPLE_FEEL]), className: ga < gk ? 'best' : ''}),
+        el('td', {textContent: `${d >= 0 ? '+' : ''}${fx(d)}`})]);
+    })));
 
   // Stations
   const st = document.getElementById('stations');

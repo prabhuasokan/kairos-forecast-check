@@ -15,6 +15,8 @@ and keeps score. It runs on GitHub's machines, so no computer has to be on.
   (KNYC), Downtown heliport (KJRB), Upper East Side (F4321), Hudson Yards (G3531), The Battery (BATN6).
 - **Kairos:** Apple Weather's hourly forecast (the same data the app uses), through the app's own
   feel formula (`feel.py`, a port of `FeelModel.swift`). Needs the three `WEATHERKIT_*` secrets.
+- **Apple Weather (raw):** the same Apple forecast with Apple's own feels-like, as the iPhone
+  Weather app shows it, recorded from the same call as Kairos (from 1 Dec 2026, 9 am).
 - **weather.com:** its Manhattan hourly page, read once an hour in a headless browser. One
   forecast for all of Manhattan. Feels-like is worked out from its own temperature, wind and
   humidity with the standard formula.

@@ -46,7 +46,8 @@ def build():
     first_day = (datetime.now(NY) - timedelta(days=DAYS - 1)).strftime("%Y-%m-%d")
     days = {}
     # One row per (hour, hours ahead): [hour 0-23, lead, measured, measured feels-like, dark,
-    #   kairos, kairos feel, weather.com, weather.com feel, nws, nws feel, downtown, ues, battery]
+    #   kairos, kairos feel, weather.com, weather.com feel, nws, nws feel, downtown, ues, battery,
+    #   apple, apple feel]   (Apple's own numbers exist from 1 Dec 2026 9 am; null before)
     for issued, valid in sorted(common, key=lambda k: (k[1], k[0])):
         lead = round((when(valid) - when(issued)).total_seconds() / 3600)
         local = when(valid).astimezone(NY)
@@ -59,6 +60,8 @@ def build():
         for s in SOURCES:
             row += [f(fc[s][(issued, valid)][0]), f(fc[s][(issued, valid)][1])]
         row += [f(truth.get(st, {}).get(valid, (None,))[0]) for st in STATIONS]
+        apple = fc.get("apple", {}).get((issued, valid))
+        row += [f(apple[0]), f(apple[1])] if apple else [None, None]
         days.setdefault(day, []).append(row)
     return {"days": days, "updated": datetime.now(NY).strftime("%-d %b, %-I:%M %p").replace("AM", "am").replace("PM", "pm")}
 
