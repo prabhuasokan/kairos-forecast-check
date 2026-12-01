@@ -1,8 +1,10 @@
 name: Hourly forecast check
 
 on:
+  # The hourly start comes from cron-job.org at :10 past, through workflow_dispatch.
+  # GitHub's own timer is best-effort (it has dropped runs here), so it is only a backup at :40.
   schedule:
-    - cron: "7,37 * * * *"   # twice an hour: GitHub sometimes drops or delays scheduled runs
+    - cron: "40 * * * *"
   workflow_dispatch:
 
 permissions:
