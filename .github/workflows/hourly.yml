@@ -2,7 +2,7 @@ name: Hourly forecast check
 
 on:
   schedule:
-    - cron: "14 * * * *"   # GitHub may start it some minutes late
+    - cron: "7,37 * * * *"   # twice an hour: GitHub sometimes drops or delays scheduled runs
   workflow_dispatch:
 
 permissions:
