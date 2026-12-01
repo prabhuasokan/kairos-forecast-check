@@ -1,6 +1,6 @@
 # Kairos forecast check
 
-Is Kairos closer to what Manhattan's thermometers measure than weather.com? A GitHub Actions job
+Is Kairos closer to what the thermometers measure than weather.com? Running in Manhattan and San Diego (see `places.py`). A GitHub Actions job
 records both, plus the National Weather Service forecast and the thermometers, once an hour,
 and keeps score. It runs on GitHub's machines, so no computer has to be on.
 

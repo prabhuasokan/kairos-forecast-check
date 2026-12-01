@@ -21,8 +21,8 @@ from record import DB, db  # noqa: E402
 TABLES = {
     "readings": (["station", "valid_utc", "taken_utc", "air_c", "rh", "wind_ms", "gust_ms", "sky"],
                  lambda r: r["valid_utc"][:7], ("valid_utc", "station")),
-    "forecasts": (["source", "issued_utc", "valid_utc", "air_c", "rh", "wind_ms", "gust_ms", "cloud", "feels_c"],
-                  lambda r: r["issued_utc"][:10], ("issued_utc", "source", "valid_utc")),
+    "forecasts": (["place", "source", "issued_utc", "valid_utc", "air_c", "rh", "wind_ms", "gust_ms", "cloud", "feels_c"],
+                  lambda r: r["issued_utc"][:10], ("issued_utc", "place", "source", "valid_utc")),
 }
 SQL_NAME = {"readings": "readings", "forecasts": "fc"}
 
@@ -42,7 +42,8 @@ def load():
     for name, (cols, _, _) in TABLES.items():
         for path in sorted(glob.glob(os.path.join(HERE, "data", name, "*.csv"))):
             with open(path, newline="") as f:
-                rows = [[None if row[c] == "" else row[c] for c in cols] for row in csv.DictReader(f)]
+                # Files from before San Diego was added have no place column: they are all Manhattan.
+                rows = [[(row.get(c) or ("nyc" if c == "place" else None)) for c in cols] for row in csv.DictReader(f)]
             con.executemany(f"insert or replace into {SQL_NAME[name]} ({','.join(cols)}) values ({','.join('?' * len(cols))})", rows)
     con.commit()
     print("loaded", {n: con.execute(f"select count(*) from {SQL_NAME[n]}").fetchone()[0] for n in TABLES})

@@ -1,12 +1,13 @@
-"""Save and import one weather.com reading taken in Chrome.
+"""Save and import one weather.com reading.
 
-    python3 -I wc_import.py <<'END'
+    python3 -I wc_import.py [place] <<'END'
     ISSUED 2026-12-01T07
     2026-12-01T07,43,51,10
     2026-12-01T08,44,51,9
     END
 
-The first line is the hour the page was read (New York time). Each line after it is
+place is a key from places.py (default nyc). The first line is the hour the page was read, in
+the place's local time. Each line after it is
 hour,temperature °F,humidity %,wind mph. The first row may be the page's "Now" row, labelled
 with the issued hour. A new file is written to inbox/ each time; nothing is overwritten.
 """
@@ -45,13 +46,15 @@ def main():
     if any(b - a != timedelta(hours=1) for a, b in zip(whens, whens[1:])):
         sys.exit("hours are not consecutive")
 
-    base = os.path.join(HERE, "inbox", "weathercom_" + issued.strftime("%Y-%m-%d_%H00"))
+    place = sys.argv[1] if len(sys.argv) > 1 else "nyc"
+    base = os.path.join(HERE, "inbox", f"weathercom_{place}_" + issued.strftime("%Y-%m-%d_%H00"))
     path, n = base + ".json", 1
     while os.path.exists(path):
         n += 1
         path = f"{base}_{n}.json"
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "x") as f:
-        json.dump({"source": "weather.com", "issued_local": issued.strftime("%Y-%m-%dT%H:00"), "hours": hours}, f, indent=0)
+        json.dump({"place": place, "source": "weather.com", "issued_local": issued.strftime("%Y-%m-%dT%H:00"), "hours": hours}, f, indent=0)
     print(os.path.basename(path))
     subprocess.run([sys.executable, "-I", os.path.join(HERE, "record.py"), "--import", path], check=True)
 

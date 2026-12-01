@@ -46,7 +46,7 @@ jobs:
         run: |
           python -I sync.py dump
           python -I score.py > SCORE.txt
-          python -I score.py --day "$(TZ=America/New_York date +%F)" > TODAY.txt
+          python -I score.py --day today > TODAY.txt
           python -I make_page.py
           git config user.name "forecast-check"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

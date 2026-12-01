@@ -1,9 +1,10 @@
-"""Record what Central Park measured and what each forecaster predicted. Run every hour.
+"""Record what the thermometers measured and what each forecaster predicted, in every city in
+places.py. Run every hour.
 
-    python3 -I record.py                 record observations and every forecast we can reach
-    python3 -I record.py --import FILE   add a hand- or browser-collected forecast (see README)
+    python3 -I record.py                 thermometers, Weather Service, Apple Weather and Kairos
+    python3 -I record.py --import FILE   add a weather.com forecast saved by wc_import.py
 
-Everything lands in data/weather.db.
+Everything lands in data/weather.db (rebuilt from the CSV files by sync.py each run).
 """
 import base64
 import json
@@ -20,22 +21,13 @@ from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)  # -I hides the script's folder
 from feel import kairos_feel, standard_feel  # noqa: E402
-DB = os.path.join(HERE, "data", "weather.db")
-CONFIG = os.path.join(HERE, "config.json")
+from places import PLACES  # noqa: E402
 
-# The Central Park weather station (Belvedere Castle). Every forecast is asked for this spot.
-# Every forecast is asked for the Central Park station (Belvedere Castle).
-STATION = "KNYC"
-LAT, LON = 40.7789, -73.9692
-# Every Manhattan thermometer the Weather Service publishes. The last two are citizen and tide
-# stations that only sometimes report air temperature.
-STATIONS = {"KNYC": "Central Park", "KJRB": "Downtown heliport", "F4321": "Upper East Side",
-            "G3531": "Hudson Yards", "BATN6": "The Battery"}
-SIMULATOR = "782ED05A-458D-4E90-A5EA-372F4F182D74"   # iPhone 18 Pro, has the Kairos test build
+DB = os.path.join(HERE, "data", "weather.db")
 BUNDLE = "com.prabhuasokan.kairos"
-NEW_YORK = ZoneInfo("America/New_York")
 AGENT = "forecast-check"
 HOURS_AHEAD = 48
+FC_COLUMNS = "place, source, issued_utc, valid_utc, air_c, rh, wind_ms, gust_ms, cloud, feels_c"
 
 
 def db():
@@ -45,16 +37,10 @@ def db():
         station text, valid_utc text, taken_utc text, air_c real, rh real,
         wind_ms real, gust_ms real, sky text, primary key(station, valid_utc));
     create table if not exists fc(
-        source text, issued_utc text, valid_utc text, air_c real, rh real,
+        place text, source text, issued_utc text, valid_utc text, air_c real, rh real,
         wind_ms real, gust_ms real, cloud real, feels_c real,
-        primary key(source, issued_utc, valid_utc));
+        primary key(place, source, issued_utc, valid_utc));
     """)
-    old = con.execute("select name from sqlite_master where name='obs' and type='table'").fetchone()
-    if old:  # the first version kept Central Park only
-        con.execute("insert or ignore into readings select 'KNYC', * from obs")
-        con.execute("drop table obs")
-    con.execute("create view if not exists obs as select valid_utc, taken_utc, air_c, rh, wind_ms, gust_ms, sky "
-                "from readings where station='KNYC'")
     return con
 
 
@@ -72,11 +58,16 @@ def top_of_hour(t):
     return t.replace(minute=0, second=0, microsecond=0)
 
 
+def save(con, place, source, issued, rows):
+    con.executemany(f"insert or replace into fc ({FC_COLUMNS}) values(?,?,?,?,?,?,?,?,?,?)",
+                    [(place, source, iso(issued), *r) for r in rows])
+
+
 # ---------- what actually happened
 
-def record_observations(con):
+def record_observations(con, place):
     notes = []
-    for station in STATIONS:
+    for station in PLACES[place]["stations"]:
         try:
             notes.append(f"{station} {record_station(con, station)}")
         except Exception as e:
@@ -121,10 +112,11 @@ def spans(values):
     return out
 
 
-def forecast_nws(now):
-    grid = get(f"https://api.weather.gov/points/{LAT},{LON}")["properties"]["forecastGridData"]
-    p = get(grid)["properties"]
-    s = {k: spans(p[k]["values"]) for k in
+def forecast_nws(place, now):
+    p = PLACES[place]
+    grid = get(f"https://api.weather.gov/points/{p['lat']},{p['lon']}")["properties"]["forecastGridData"]
+    g = get(grid)["properties"]
+    s = {k: spans(g[k]["values"]) for k in
          ("temperature", "relativeHumidity", "windSpeed", "windGust", "skyCover", "apparentTemperature")}
     rows = []
     for i in range(0, HOURS_AHEAD + 1):
@@ -137,10 +129,23 @@ def forecast_nws(now):
     return rows
 
 
-# ---------- Apple Weather (what Kairos uses)
+# ---------- Apple Weather, and Kairos on top of it
 
 def b64(b):
     return base64.urlsafe_b64encode(b).rstrip(b"=")
+
+
+def weatherkit_config():
+    """From the environment (GitHub secrets). None when the key has not been added."""
+    key = os.environ.get("WEATHERKIT_KEY", "").strip()
+    if not key:
+        return None
+    path = os.path.join(HERE, "data", ".weatherkit.p8")   # git-ignored, lives only for the run
+    with open(path, "w") as f:
+        f.write(key + "\n")
+    os.chmod(path, 0o600)
+    return {"team_id": os.environ["WEATHERKIT_TEAM_ID"], "key_id": os.environ["WEATHERKIT_KEY_ID"],
+            "service_id": os.environ.get("WEATHERKIT_SERVICE_ID", BUNDLE), "key_path": path}
 
 
 def apple_token(cfg):
@@ -160,24 +165,12 @@ def apple_token(cfg):
     return (signing + b"." + b64(raw)).decode()
 
 
-def weatherkit_config():
-    """From the environment (GitHub secrets). None when the key has not been added yet."""
-    key = os.environ.get("WEATHERKIT_KEY", "").strip()
-    if not key:
-        return None
-    path = os.path.join(HERE, "data", ".weatherkit.p8")   # git-ignored, lives only for the run
-    with open(path, "w") as f:
-        f.write(key + "\n")
-    os.chmod(path, 0o600)
-    return {"team_id": os.environ["WEATHERKIT_TEAM_ID"], "key_id": os.environ["WEATHERKIT_KEY_ID"],
-            "service_id": os.environ.get("WEATHERKIT_SERVICE_ID", BUNDLE), "key_path": path}
-
-
-def forecast_apple(now, cfg):
+def forecast_apple(place, now, cfg):
+    p = PLACES[place]
     start = iso(now).replace("Z", ":00Z")
     end = iso(now + timedelta(hours=HOURS_AHEAD + 1)).replace("Z", ":00Z")
-    url = (f"https://weatherkit.apple.com/api/v1/weather/en/{LAT}/{LON}"
-           f"?dataSets=forecastHourly&hourlyStart={start}&hourlyEnd={end}&timezone=America/New_York")
+    url = (f"https://weatherkit.apple.com/api/v1/weather/en/{p['lat']}/{p['lon']}"
+           f"?dataSets=forecastHourly&hourlyStart={start}&hourlyEnd={end}&timezone={p['tz']}")
     data = get(url, {"Authorization": "Bearer " + apple_token(cfg)})
     rows = []
     for h in data["forecastHourly"]["hours"]:
@@ -188,64 +181,30 @@ def forecast_apple(now, cfg):
     return rows
 
 
-def kairos_from_apple(raw):
+def kairos_from_apple(place, raw):
     """What Kairos shows: Apple Weather's hourly forecast through the app's own feel formula
     (feel.py is a line-for-line port of FeelModel.swift). Air temperature is Apple's, unchanged;
     only feels-like is Kairos's own."""
+    p = PLACES[place]
     rows = []
     for valid, air, rh, wind, gust, cloud, _apple_feel in raw:
-        feel = kairos_feel(air, rh, wind, cloud, datetime.strptime(valid, "%Y-%m-%dT%H:00Z").replace(tzinfo=timezone.utc), LAT, LON)
-        rows.append((valid, air, rh, wind, gust, cloud, feel))
+        when = datetime.strptime(valid, "%Y-%m-%dT%H:00Z").replace(tzinfo=timezone.utc)
+        rows.append((valid, air, rh, wind, gust, cloud, kairos_feel(air, rh, wind, cloud, when, p["lat"], p["lon"])))
     return rows
 
 
-# ---------- Kairos itself, run in the iOS Simulator (the Mac version; not used in the cloud)
-
-def forecast_kairos():
-    """Launch the Kairos test build with -dumpForecast and read the hours it prints.
-    Boots the simulator if it is off, and switches it off again afterwards."""
-    sim = ["/usr/bin/xcrun", "simctl"]
-    booted = SIMULATOR in subprocess.run(sim + ["list", "devices", "booted"], capture_output=True, text=True).stdout
-    if not booted:
-        subprocess.run(sim + ["boot", SIMULATOR], capture_output=True)
-        subprocess.run(sim + ["bootstatus", SIMULATOR], capture_output=True, timeout=240)
-    try:
-        cmd = sim + ["launch", "--console-pty", "--terminate-running-process", SIMULATOR, BUNDLE,
-                     "-dumpForecast", f"{LAT},{LON}"]
-        try:
-            out = subprocess.run(cmd, capture_output=True, text=True, timeout=90).stdout
-        except subprocess.TimeoutExpired as e:
-            out = (e.stdout or b"").decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
-    finally:
-        subprocess.run(sim + ["terminate", SIMULATOR, BUNDLE], capture_output=True)
-        if not booted:
-            subprocess.run(sim + ["shutdown", SIMULATOR], capture_output=True)
-    rows = []
-    for line in out.splitlines():
-        if "KAIROSFC ERROR" in line:
-            raise RuntimeError(line.split("KAIROSFC ERROR", 1)[1].strip()[:200])
-        if "KAIROSFC HOUR" not in line:
-            continue
-        parts = line.split("KAIROSFC HOUR", 1)[1].split()
-        f = {k: float(v) for k, v in (x.split("=") for x in parts[1:])}
-        t = datetime.fromisoformat(parts[0].replace("Z", "+00:00"))
-        rows.append((iso(t), f["air"], f["humidity"], f["wind"], f["gust"], f["cloud"], f["feel"]))
-    if not rows:
-        raise RuntimeError("the app printed no forecast")
-    return rows
-
-
-# ---------- forecasts collected another way (weather.com)
+# ---------- weather.com, read by cloud_weathercom.py and saved by wc_import.py
 
 def import_file(con, path):
-    """A JSON file: {"source": "weather.com", "issued_local": "2026-12-01T07:00" (optional),
-    "hours": [{"local": "2026-12-01T08:00", "air_f": 42, "feels_f": 38, "wind_mph": 7,
-               "humidity": 55, "cloud": 80}, ...]}   Times are New York time.
-    Without "feels_f", feels-like is worked out from that forecast's own air, wind and humidity
-    with the standard wind-chill / heat-index formula."""
+    """A JSON file: {"place": "nyc", "source": "weather.com", "issued_local": "2026-12-01T07:00",
+    "hours": [{"local": "2026-12-01T08:00", "air_f": 42, "wind_mph": 7, "humidity": 55}, ...]}.
+    Times are the place's local time. Feels-like is worked out from that forecast's own air,
+    wind and humidity with the standard wind-chill / heat-index formula."""
     d = json.load(open(path))
-    local = lambda s: datetime.fromisoformat(s).replace(tzinfo=NEW_YORK)
-    issued = top_of_hour(local(d["issued_local"]) if d.get("issued_local") else datetime.now(timezone.utc))
+    place = d.get("place", "nyc")
+    tz = ZoneInfo(PLACES[place]["tz"])
+    local = lambda s: datetime.fromisoformat(s).replace(tzinfo=tz)
+    issued = top_of_hour(local(d["issued_local"]))
     c = lambda f: None if f is None else (f - 32) * 5 / 9
     rows = []
     for h in d["hours"]:
@@ -256,44 +215,40 @@ def import_file(con, path):
         if feels is None and None not in (rh, wind):
             feels = standard_feel(air, rh, wind)
         rows.append((iso(local(h["local"])), air, rh, wind, None, pct("cloud"), feels))
-    save(con, d["source"], issued, rows)
-    return d["source"], len(rows)
-
-
-def save(con, source, issued, rows):
-    con.executemany("insert or replace into fc values(?,?,?,?,?,?,?,?,?)",
-                    [(source, iso(issued), *r) for r in rows])
+    save(con, place, d["source"], issued, rows)
+    return place, d["source"], len(rows)
 
 
 def main():
     con = db()
     if len(sys.argv) == 3 and sys.argv[1] == "--import":
-        print("imported %s: %d hours" % import_file(con, sys.argv[2]))
+        print("imported %s %s: %d hours" % import_file(con, sys.argv[2]))
         con.commit()
         return
 
     now = top_of_hour(datetime.now(timezone.utc))
-    stamp = datetime.now(NEW_YORK).strftime("%Y-%m-%d %H:%M")
-    notes = []
-    steps = [("observations", lambda: record_observations(con)),
-             ("nws", lambda: save(con, "nws", now, r := forecast_nws(now)) or len(r))]
     cfg = weatherkit_config()
-    if cfg:
-        def apple_and_kairos():
-            raw = forecast_apple(now, cfg)[:25]
-            save(con, "apple", now, raw)            # Apple's own numbers, feels-like included
-            save(con, "kairos", now, kairos_from_apple(raw))
-            return len(raw)
-        steps.append(("apple+kairos", apple_and_kairos))
-    else:
-        notes.append("kairos: no WeatherKit key yet, skipped")
-    for name, step in steps:
-        try:
-            notes.append(f"{name}: {step()}")
-        except Exception as e:  # one source failing must not lose the others
-            notes.append(f"{name}: FAILED {type(e).__name__}: {e}")
-    con.commit()
-    print(stamp, "|", " | ".join(notes))
+    for place in PLACES:
+        notes = []
+        steps = [("observations", lambda: record_observations(con, place)),
+                 ("nws", lambda: save(con, place, "nws", now, r := forecast_nws(place, now)) or len(r))]
+        if cfg:
+            def apple_and_kairos():
+                raw = forecast_apple(place, now, cfg)[:25]
+                save(con, place, "apple", now, raw)            # Apple's own numbers, feels-like included
+                save(con, place, "kairos", now, kairos_from_apple(place, raw))
+                return len(raw)
+            steps.append(("apple+kairos", apple_and_kairos))
+        else:
+            notes.append("kairos: no WeatherKit key, skipped")
+        for name, step in steps:
+            try:
+                notes.append(f"{name}: {step()}")
+            except Exception as e:  # one source failing must not lose the others
+                notes.append(f"{name}: FAILED {type(e).__name__}: {e}")
+        con.commit()
+        stamp = datetime.now(ZoneInfo(PLACES[place]["tz"])).strftime("%Y-%m-%d %H:%M")
+        print(f"{place} {stamp} | " + " | ".join(notes))
     if cfg:
         os.remove(cfg["key_path"])
 
