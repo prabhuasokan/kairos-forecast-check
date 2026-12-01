@@ -1,0 +1,1 @@
+2026-12-01 08:30 | kairos: no WeatherKit key yet, skipped | observations: KNYC 99, KJRB 28, F4321 41, G3531 20, BATN6 16 | nws: 49
