@@ -1,0 +1,6 @@
+data/weather.db
+data/.weatherkit.p8
+inbox/
+live/
+__pycache__/
+*.p8
