@@ -1,51 +1,51 @@
 ===== MANHATTAN =====
-Comparing: Kairos, weather.com, Weather Service. 176 forecast-hours scored at Central Park.
+Comparing: Kairos, weather.com, Weather Service. 201 forecast-hours scored at Central Park.
 Each cell: average miss, (average lean: + means too warm / too windy), n = hours counted.
 
 AIR TEMPERATURE at Central Park (KNYC)
                                  right now             1-6 h ahead            7-24 h ahead
-  Kairos                  1.4°F (-1.3) n=9       2.2°F (-1.4) n=39      2.8°F (-2.8) n=128
-  weather.com             1.0°F (+0.3) n=9       1.1°F (-0.6) n=39      1.2°F (-0.9) n=128
-  Weather Service         0.9°F (-0.7) n=9       1.4°F (-0.3) n=39      1.8°F (-1.4) n=128
+  Kairos                 1.4°F (-1.1) n=10       2.0°F (-1.1) n=45      2.6°F (-2.5) n=146
+  weather.com            0.9°F (+0.3) n=10       1.3°F (-0.2) n=45      1.2°F (-0.7) n=146
+  Weather Service        1.0°F (-0.4) n=10       1.6°F (+0.1) n=45      1.8°F (-1.1) n=146
 
 AIR TEMPERATURE at Downtown heliport (KJRB)
                                  right now             1-6 h ahead            7-24 h ahead
-  Kairos                 2.8°F (-2.6) n=11       3.5°F (-3.5) n=60      4.8°F (-4.8) n=154
-  weather.com            1.9°F (-1.4) n=11       3.3°F (-3.2) n=60      3.1°F (-3.1) n=154
-  Weather Service        2.4°F (-2.1) n=11       2.8°F (-2.6) n=60      3.6°F (-3.5) n=154
+  Kairos                 2.9°F (-2.7) n=12       3.3°F (-3.1) n=67      4.5°F (-4.3) n=177
+  weather.com            2.1°F (-1.6) n=12       3.3°F (-2.7) n=67      3.1°F (-2.6) n=177
+  Weather Service        2.4°F (-2.1) n=12       2.8°F (-2.2) n=67      3.4°F (-3.0) n=177
 
 AIR TEMPERATURE at Upper East Side (F4321)
                                  right now             1-6 h ahead            7-24 h ahead
-  Kairos                 1.7°F (-1.4) n=11       2.2°F (-1.2) n=60      3.9°F (-3.8) n=153
-  weather.com            0.9°F (-0.2) n=11       1.5°F (-0.9) n=60      2.0°F (-2.0) n=153
-  Weather Service        1.5°F (-0.9) n=11       1.5°F (-0.4) n=60      2.6°F (-2.5) n=153
+  Kairos                 1.7°F (-1.1) n=12       2.1°F (-1.1) n=66      3.6°F (-3.4) n=174
+  weather.com            0.9°F (-0.1) n=12       1.5°F (-0.7) n=66      2.0°F (-1.6) n=174
+  Weather Service        1.6°F (-0.6) n=12       1.6°F (-0.2) n=66      2.6°F (-2.1) n=174
 
 AIR TEMPERATURE at The Battery (BATN6)
                                  right now             1-6 h ahead            7-24 h ahead
-  Kairos                  1.6°F (-1.0) n=9       1.5°F (-1.4) n=41      3.7°F (-3.7) n=140
-  weather.com             1.0°F (+0.5) n=9       1.1°F (-0.4) n=41      1.9°F (-1.8) n=140
-  Weather Service         1.5°F (-0.6) n=9       1.6°F (-0.1) n=41      2.4°F (-2.4) n=140
+  Kairos                 1.5°F (-0.8) n=10       1.6°F (-1.0) n=47      3.5°F (-3.0) n=161
+  weather.com            0.9°F (+0.5) n=10       1.4°F (+0.1) n=47      2.0°F (-1.2) n=161
+  Weather Service        1.5°F (-0.3) n=10       1.9°F (+0.4) n=47      2.5°F (-1.6) n=161
 
 FEELS LIKE at Central Park, all hours
   Truth is the standard wind-chill / heat-index number from the measured air, wind and humidity. Kairos adds sun on purpose, so by day it is expected to read warmer than this.
                                  right now             1-6 h ahead            7-24 h ahead
-  Kairos                  3.9°F (-1.6) n=8       4.3°F (-1.1) n=36      3.4°F (-2.1) n=123
-  weather.com             1.4°F (-0.5) n=8       1.4°F (-0.6) n=36      1.9°F (-0.4) n=123
-  Weather Service         2.6°F (-1.7) n=8       1.7°F (-0.3) n=36      2.9°F (-0.0) n=123
+  Kairos                  3.5°F (-1.4) n=9       4.0°F (-1.0) n=40      3.2°F (-2.0) n=137
+  weather.com             1.3°F (-0.4) n=9       1.5°F (-0.3) n=40      1.9°F (-0.3) n=137
+  Weather Service         2.6°F (-1.3) n=9       1.9°F (-0.0) n=40      2.8°F (+0.1) n=137
 
 FEELS LIKE at Central Park, dark hours only
   With no sun, every forecaster is aiming at the same thing.
                                  right now             1-6 h ahead            7-24 h ahead
-  Kairos                  4.6°F (-4.6) n=4       4.7°F (-4.7) n=13      3.4°F (-2.4) n=103
-  weather.com             1.7°F (-1.7) n=4       1.1°F (-0.3) n=13      2.0°F (-0.3) n=103
-  Weather Service         2.8°F (-2.8) n=4       2.0°F (-1.2) n=13      3.0°F (-0.2) n=103
+  Kairos                  4.6°F (-4.6) n=4       4.4°F (-4.4) n=15      3.4°F (-2.5) n=107
+  weather.com             1.7°F (-1.7) n=4       1.2°F (+0.0) n=15      2.0°F (-0.2) n=107
+  Weather Service         2.8°F (-2.8) n=4       2.1°F (-0.7) n=15      3.0°F (-0.2) n=107
 
 WIND at Central Park
   Wind gauges differ by site; Central Park's sits among trees and reads low.
                                  right now             1-6 h ahead            7-24 h ahead
-  Kairos                2.7 mph (+0.4) n=8     2.3 mph (+1.5) n=36    2.3 mph (-0.1) n=123
-  weather.com           3.3 mph (+2.0) n=8     2.5 mph (+2.0) n=36    2.1 mph (+0.2) n=123
-  Weather Service       3.9 mph (+1.3) n=8     2.2 mph (+1.2) n=36    2.4 mph (-0.9) n=123
+  Kairos                2.8 mph (+0.7) n=9     2.4 mph (+1.7) n=40    2.4 mph (+0.2) n=137
+  weather.com           3.4 mph (+2.3) n=9     2.7 mph (+2.1) n=40    2.3 mph (+0.5) n=137
+  Weather Service       3.9 mph (+1.5) n=9     2.3 mph (+1.2) n=40    2.4 mph (-0.5) n=137
 
 HOUR BY HOUR at Central Park: what each said the temperature was at that hour
               measured           Kairos      weather.com  Weather Service
@@ -58,68 +58,69 @@ HOUR BY HOUR at Central Park: what each said the temperature was at that hour
   Fri 1 PM       57.9°            57.4°            57.0°            58.0°
   Fri 8 PM       55.9°            52.3°            55.0°            54.0°
   Sat 4 AM       55.0°            54.8°            55.0°            55.0°
+  Sat 1 PM       64.0°            64.6°            64.0°            66.0°
 
 
 ===== SAN DIEGO =====
-Comparing: Kairos, weather.com, Weather Service. 175 forecast-hours scored at the airport.
+Comparing: Kairos, weather.com, Weather Service. 206 forecast-hours scored at the airport.
 Each cell: average miss, (average lean: + means too warm / too windy), n = hours counted.
 
 AIR TEMPERATURE at Airport (Lindbergh Field) (KSAN)
                                  right now             1-6 h ahead            7-24 h ahead
-  Kairos                  1.6°F (-1.3) n=9       2.1°F (-1.6) n=48      2.2°F (-0.8) n=118
-  weather.com             0.5°F (-0.2) n=9       1.6°F (-0.9) n=48      2.1°F (+0.1) n=118
-  Weather Service         1.0°F (-0.9) n=9       2.6°F (-0.8) n=48      3.0°F (+0.2) n=118
+  Kairos                 1.6°F (-1.4) n=10       2.2°F (-1.8) n=55      2.3°F (-1.1) n=141
+  weather.com            0.8°F (+0.1) n=10       1.7°F (-0.9) n=55      2.1°F (-0.2) n=141
+  Weather Service        1.0°F (-0.8) n=10       2.4°F (-0.8) n=55      2.9°F (-0.3) n=141
 
 AIR TEMPERATURE at North Island (KNZY)
                                  right now             1-6 h ahead            7-24 h ahead
-  Kairos                  2.1°F (-1.7) n=6       2.4°F (-1.9) n=34       2.1°F (-1.0) n=97
-  weather.com             1.0°F (-0.3) n=6       1.9°F (-1.0) n=34       2.1°F (-0.1) n=97
-  Weather Service         1.8°F (-1.2) n=6       2.7°F (-1.1) n=34       3.0°F (-0.0) n=97
+  Kairos                  1.9°F (-1.5) n=7       2.4°F (-1.9) n=39      2.1°F (-1.1) n=116
+  weather.com             1.6°F (+0.4) n=7       1.8°F (-1.0) n=39      2.0°F (-0.2) n=116
+  Weather Service         1.7°F (-0.9) n=7       2.6°F (-1.0) n=39      2.8°F (-0.2) n=116
 
 AIR TEMPERATURE at La Jolla (Scripps Pier) (LJAC1)
                                  right now             1-6 h ahead            7-24 h ahead
-  Kairos                  2.7°F (-2.5) n=7       3.1°F (-2.9) n=31      3.0°F (-1.5) n=106
-  weather.com             1.9°F (-1.1) n=7       2.6°F (-1.9) n=31      2.7°F (-0.6) n=106
-  Weather Service         2.5°F (-1.9) n=7       3.6°F (-2.5) n=31      3.8°F (-0.6) n=106
+  Kairos                  3.0°F (-2.8) n=8       3.5°F (-3.3) n=37      3.3°F (-2.1) n=127
+  weather.com             1.8°F (-0.9) n=8       2.8°F (-2.2) n=37      3.0°F (-1.2) n=127
+  Weather Service         2.6°F (-2.1) n=8       3.6°F (-2.6) n=37      4.0°F (-1.4) n=127
 
 AIR TEMPERATURE at Montgomery Field (KMYF)
                                  right now             1-6 h ahead            7-24 h ahead
-  Kairos                  1.6°F (+1.1) n=8       2.0°F (+1.7) n=47      2.6°F (+2.4) n=118
-  weather.com             2.3°F (+2.3) n=8       2.6°F (+2.5) n=47      3.4°F (+3.3) n=118
-  Weather Service         1.7°F (+1.5) n=8       3.0°F (+2.6) n=47      3.6°F (+3.4) n=118
+  Kairos                  1.5°F (+0.9) n=9       2.0°F (+1.8) n=54      2.4°F (+2.2) n=141
+  weather.com             2.6°F (+2.6) n=9       2.7°F (+2.6) n=54      3.1°F (+3.1) n=141
+  Weather Service         1.7°F (+1.5) n=9       3.1°F (+2.8) n=54      3.3°F (+3.0) n=141
 
 AIR TEMPERATURE at Gillespie Field, El Cajon (KSEE)
                                  right now             1-6 h ahead            7-24 h ahead
-  Kairos                  3.1°F (+3.1) n=5       2.4°F (+1.8) n=33      3.5°F (+3.4) n=102
-  weather.com             3.7°F (+3.7) n=5       3.1°F (+2.7) n=33      4.3°F (+4.3) n=102
-  Weather Service         3.1°F (+3.1) n=5       3.0°F (+2.4) n=33      4.4°F (+4.3) n=102
+  Kairos                  3.4°F (+3.4) n=6       3.0°F (+2.5) n=39      4.0°F (+3.9) n=123
+  weather.com             4.8°F (+4.8) n=6       3.8°F (+3.5) n=39      4.9°F (+4.8) n=123
+  Weather Service         3.7°F (+3.7) n=6       3.8°F (+3.3) n=39      4.8°F (+4.7) n=123
 
 AIR TEMPERATURE at Brown Field, Otay Mesa (KSDM)
                                  right now             1-6 h ahead            7-24 h ahead
-  Kairos                  1.1°F (+1.0) n=8       1.5°F (+1.4) n=48      2.6°F (+2.6) n=118
-  weather.com             2.2°F (+2.2) n=8       2.3°F (+2.2) n=48      3.5°F (+3.5) n=118
-  Weather Service         1.4°F (+1.4) n=8       2.5°F (+2.3) n=48      3.7°F (+3.5) n=118
+  Kairos                  1.0°F (+0.8) n=9       1.6°F (+1.5) n=55      2.5°F (+2.3) n=141
+  weather.com             2.5°F (+2.5) n=9       2.5°F (+2.4) n=55      3.2°F (+3.2) n=141
+  Weather Service         1.4°F (+1.4) n=9       2.7°F (+2.5) n=55      3.4°F (+3.1) n=141
 
 FEELS LIKE at the airport, all hours
   Truth is the standard wind-chill / heat-index number from the measured air, wind and humidity. Kairos adds sun on purpose, so by day it is expected to read warmer than this.
                                  right now             1-6 h ahead            7-24 h ahead
-  Kairos                  2.6°F (-2.3) n=8       4.9°F (-3.6) n=43      3.5°F (-3.2) n=115
-  weather.com             0.6°F (-0.2) n=8       1.7°F (-0.9) n=43      2.2°F (+0.2) n=115
-  Weather Service         1.1°F (-1.0) n=8       2.8°F (-0.8) n=43      3.0°F (+0.2) n=115
+  Kairos                  2.4°F (-2.0) n=9       4.9°F (-3.7) n=50      3.5°F (-3.0) n=138
+  weather.com             0.9°F (+0.2) n=9       1.8°F (-1.0) n=50      2.2°F (-0.2) n=138
+  Weather Service         1.1°F (-0.9) n=9       2.6°F (-0.9) n=50      3.0°F (-0.4) n=138
 
 FEELS LIKE at the airport, dark hours only
   With no sun, every forecaster is aiming at the same thing.
                                  right now             1-6 h ahead            7-24 h ahead
-  Kairos                  2.5°F (-2.5) n=5       6.2°F (-6.2) n=11       3.6°F (-3.4) n=89
-  weather.com             0.5°F (-0.1) n=5       2.7°F (-2.7) n=11       2.3°F (+0.4) n=89
-  Weather Service         1.1°F (-0.9) n=5       4.7°F (-4.7) n=11       3.1°F (+0.3) n=89
+  Kairos                  2.5°F (-2.5) n=5       6.0°F (-6.0) n=16       3.8°F (-3.6) n=99
+  weather.com             0.5°F (-0.1) n=5       2.4°F (-2.4) n=16       2.3°F (+0.2) n=99
+  Weather Service         1.1°F (-0.9) n=5       3.7°F (-3.7) n=16       3.2°F (-0.2) n=99
 
 WIND at the airport
   Wind gauges differ by site; Central Park's sits among trees and reads low.
                                  right now             1-6 h ahead            7-24 h ahead
-  Kairos                3.2 mph (-1.5) n=8     3.3 mph (+0.1) n=43    2.5 mph (+0.1) n=115
-  weather.com           2.1 mph (+0.3) n=8     4.7 mph (+2.9) n=43    2.7 mph (+0.7) n=115
-  Weather Service       2.5 mph (+0.1) n=8     4.1 mph (+1.1) n=43    2.6 mph (+0.1) n=115
+  Kairos                2.9 mph (-1.2) n=9     3.4 mph (+0.7) n=50    2.6 mph (+0.6) n=138
+  weather.com           2.2 mph (-0.1) n=9     4.4 mph (+2.8) n=50    2.7 mph (+0.9) n=138
+  Weather Service       2.5 mph (-0.2) n=9     3.8 mph (+1.2) n=50    2.6 mph (+0.5) n=138
 
 HOUR BY HOUR at the airport: what each said the temperature was at that hour
               measured           Kairos      weather.com  Weather Service
@@ -132,3 +133,4 @@ HOUR BY HOUR at the airport: what each said the temperature was at that hour
   Fri 10 AM      66.2°            62.2°            66.0°            65.0°
   Fri 5 PM       62.6°            60.9°            63.0°            60.0°
   Sat 1 AM       55.4°            54.2°            55.0°            55.0°
+  Sat 10 AM      62.6°            60.7°            66.0°            62.0°
