@@ -44,3 +44,5 @@ nyc 2026-12-09 16:41 | observations: KNYC 125, KJRB 36, F4321 44, G3531 0, BATN6
 sd 2026-12-09 13:41 | observations: KSAN 36, KNZY 122, LJAC1 17, KMYF 33, KSEE 76, KSDM 36 | nws: 49 | apple+kairos: 25
 nyc 2026-12-10 05:48 | observations: KNYC 125, KJRB 35, F4321 45, G3531 0, BATN6 16 | nws: 49 | apple+kairos: 25
 sd 2026-12-10 02:48 | observations: KSAN 36, KNZY 122, LJAC1 16, KMYF 34, KSEE 80, KSDM 38 | nws: 49 | apple+kairos: 25
+nyc 2026-12-10 23:45 | observations: KNYC 126, KJRB 39, F4321 43, G3531 0, BATN6 16 | nws: 49 | apple+kairos: 25
+sd 2026-12-10 20:45 | observations: KSAN 36, KNZY 123, LJAC1 16, KMYF 35, KSEE 80, KSDM 37 | nws: 49 | apple+kairos: 25
